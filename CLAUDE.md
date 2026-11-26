@@ -22,6 +22,7 @@ Done, oldest era first (see HISTORY.md for per-set detail):
 - **Platinum era** (`pl1`–`pl4`) — 4 files.
 - **Mega Evolution series** (MEG, PFL, ASC, POR, CRI, PBL) and **Scarlet & Violet** (SVI, SVE, PAL, OBF, MEW, PAR, PAF, TEF, TWM, SFA, SCR, SSP, PRE, JTG, DRI, BLK, WHT) — done, predates this file's HISTORY.md split.
 - **30th Celebration** (`me55` → `30C`, 161 cards) and its **Classic Collection** (`me55c` → `30CCC`, 30 cards) — 2 files. The subset shares `30C`'s Limitless page and needs both the third and fourth arguments, plus `data/local-id-map/` for its LEGEND pair; see HISTORY.md.
+- **Delta Reign** (`me6` → `DLR`, 141 cards). Card data only: flavor text still to do, and artist comes from pokemon-tcg-data until Limitless lists illustrator credits (then re-fetch).
 - **Diamond & Pearl era** (`dp1`–`dp7`) — `DP`, `MT`, `SW`, `GE`, `MD`, `LA`, `SF` — 7 files.
 - **Every McDonald's Collection through 2024** (`MCD11`, `MCD12`, `MCD14`–`MCD19`, `MCD21`–`MCD24`) — 12 files. `MCD23`/`MCD24` are in neither pokemon-tcg-data nor Limitless — see HISTORY.md for how those two were hand-built entirely from Bulbapedia/reprint data instead.
 
@@ -735,7 +736,10 @@ entirely) that a presence check alone would have missed.
   even at small batch sizes) and cost more time than doing it directly. For ~100+
   images, just read them inline.
 - Rarity names, dex numbers, and rules text are trustworthy from pokemon-tcg-data.
-  Artist and print-group data only exist on Limitless. Flavor text has no reliable
+  Print-group data only exists on Limitless. Artist comes from Limitless too, but
+  for a brand-new set Limitless can lag on illustrator credits, so `fetch-set.mjs`
+  falls back to pokemon-tcg-data's `artist` (its "—" stored as null) until it
+  catches up; re-fetch the set once it has. Flavor text has no reliable
   structured source — see above.
 - **Don't improvise one-off shell pipelines for simple lookups.** Chaining a new
   `curl | python3 -c ...`, `curl | grep`, `find`, etc. together for something like

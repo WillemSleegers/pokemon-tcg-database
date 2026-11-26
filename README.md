@@ -15,9 +15,10 @@ Three sources, merged per card:
   primary source. Attacks, abilities, weaknesses, resistances, official rules
   text (Trainer card text and ex/MEGA rule boxes), rarity, regulation mark,
   national Pokédex numbers, card images.
-- **[limitlesstcg.com](https://limitlesstcg.com)** — the only source with the
-  illustrator credit, and with the "Int. Prints" table used to build
-  `printGroup` (see below).
+- **[limitlesstcg.com](https://limitlesstcg.com)** — the authority for the
+  illustrator credit (pokemon-tcg-data's fills in while Limitless hasn't
+  listed a new set's credits yet), and the only source with the "Int. Prints"
+  table used to build `printGroup` (see below).
 - **[pokeapi.co](https://pokeapi.co)** — species genus/height/weight for the
   Pokédex info box printed on regular (non-ex/non-MEGA) Pokémon cards. This
   is game Pokédex data (same for every card of that species), looked up by

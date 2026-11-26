@@ -2714,3 +2714,18 @@ inserts that space on Limitless's side for `name` and `evolvesFrom`.
 (`secretTotal` is derived as `total − printedTotal`), not the highest number,
 so 101 would give −1. Flavor text on the twelve new cards hasn't been swept
 against card images yet.
+
+## Delta Reign (`me6` → `DLR`)
+
+141 cards (103 printed + 38 secret), fetched with no extra arguments. Card data
+only: pokemon-tcg-data carries no flavor text for it (0/141), so the crop
+workflow is still to do.
+
+Limitless had card pages and print groups for every card but no "Illustrated by"
+block on any of them, three weeks after release. pokemon-tcg-data had artists for
+all 141, and TCGdex (`me06`) agreed on every one of the 138 credited cards. The
+other three are the special Energies (Bubbly Water, Growing Grass, Nitro Fire),
+which upstream marks "—" and TCGdex gives as "5ban Graphics". They're stored as
+null, like every earlier set's special Energies. `fetch-set.mjs` now falls back to
+pokemon-tcg-data's `artist` when Limitless has none. Re-fetch DLR once Limitless
+lists the credits, so the set goes back to the usual source.

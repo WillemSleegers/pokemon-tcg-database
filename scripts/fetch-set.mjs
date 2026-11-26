@@ -3,8 +3,9 @@
 //   - github.com/PokemonTCG/pokemon-tcg-data — primary source for game text
 //     (attacks, abilities, weaknesses, resistances, rules text, rarity,
 //     regulation mark, national Pokédex numbers, card images).
-//   - limitlesstcg.com — the only source with the illustrator credit and
-//     with the "Int. Prints" table (which printings of a card are legal
+//   - limitlesstcg.com — the authority for the illustrator credit (with
+//     pokemon-tcg-data's as a fallback until Limitless lists it for a new
+//     set) and the only source with the "Int. Prints" table (which printings of a card are legal
 //     substitutes for each other in a decklist).
 //   - pokeapi.co — species genus/height/weight for the Pokédex info box
 //     printed on regular (non-ex/non-MEGA) Pokémon cards. Same data as the
@@ -274,6 +275,17 @@ function decodeEntities(s) {
 }
 function textOnly(html) {
   return decodeEntities(html.replace(/<[^>]+>/g, "").replace(/\s+/g, " "))
+}
+
+/**
+ * pokemon-tcg-data's `artist`, with its "—" placeholder (a card that prints no
+ * illustrator credit, e.g. DLR's special Energies) stored as null, the same as
+ * every other uncredited card here.
+ * @param {string | undefined} artist
+ * @returns {string | null}
+ */
+function upstreamArtist(artist) {
+  return artist && artist !== "—" ? artist : null
 }
 
 async function get(url, { json = false, allow404 = false, returnUrl = false } = {}) {
@@ -1392,7 +1404,7 @@ async function main() {
     const localId = sequentialPrefix ? /** @type {string[]} */ (sequentialLocalIds)[index] : primary.number
     const [extra, pokedex] = await Promise.all([
       noLimitless || noLimitlessCards.has(localId)
-        ? Promise.resolve({ resolvedLocalId: null, limitless: null, artist: primary.artist ?? null, text: null })
+        ? Promise.resolve({ resolvedLocalId: null, limitless: null, artist: upstreamArtist(primary.artist), text: null })
         : fetchLimitlessExtra(limitlessUrlCode, localId, primary.name).catch((err) => {
             // A 404 that survives every id-normalization fallback means
             // Limitless genuinely has no page for this card — which does
@@ -1404,7 +1416,7 @@ async function main() {
             // and XYP set-code-prefix cases above).
             if (!/HTTP 404$/.test(err.message)) throw err
             missingFromLimitless.push(localId)
-            return { resolvedLocalId: null, limitless: null, artist: primary.artist ?? null, text: null }
+            return { resolvedLocalId: null, limitless: null, artist: upstreamArtist(primary.artist), text: null }
           }),
       // Only regular Pokémon print the dex info box — every rarity mechanic
       // that gets its own oversized name treatment or rule box (MEGA, V
@@ -1493,7 +1505,12 @@ async function main() {
           `this field's absence), add it to data/no-rarity/${limitlessCode}.json`,
       )
     }
-    card.artist = extra.artist
+    // Limitless is the artist authority, but it can publish a new set's
+    // illustrator credits later than its card pages: Delta Reign's pages had
+    // no "Illustrated by" block for weeks after release. Until they appear,
+    // fall back to pokemon-tcg-data's (for DLR it matched TCGdex on all 138
+    // credited cards). A re-fetch once Limitless catches up switches back.
+    card.artist = extra.artist ?? upstreamArtist(primary.artist)
     if (pokedex) card.pokedex = pokedex
     // pokemon-tcg-data already carries flavor text for older sets (it's the
     // community having caught up since release) — trust it as a starting
